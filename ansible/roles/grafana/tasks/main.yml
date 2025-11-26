@@ -1,0 +1,65 @@
+---
+- name: Copy Grafana .deb to remote host
+  copy:
+    src: "grafana_12.2.1_18655849634_linux_amd64.deb"
+    dest: "/tmp/grafana.deb"
+    mode: '0644'
+
+- name: Install Grafana package
+  apt:
+    deb: "/tmp/grafana.deb"
+    state: present
+
+- name: Enable and start Grafana
+  systemd:
+    name: grafana-server
+    enabled: true
+    state: started
+
+- name: Set Grafana root_url
+  ansible.builtin.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: server
+    option: root_url
+    value: "http://{{ bastion_ip }}/grafana/"
+    backup: yes
+
+- name: Enable serve_from_sub_path
+  ansible.builtin.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: server
+    option: serve_from_sub_path
+    value: true
+    backup: yes    
+
+- name: Set Grafana to listen on all interfaces
+  ansible.builtin.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: server
+    option: http_addr
+    value: "0.0.0.0"
+    backup: yes
+
+- name: Ensure Grafana listens on port 3000
+  ansible.builtin.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: server
+    option: http_port
+    value: "3000"
+    backup: yes
+
+- name: Config Grafana for Prometheus
+  template:
+    src: grafana.yml.j2
+    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+
+- name: Dashboard for Grafana
+  template:
+    src: dashboard.json.j2
+    dest: /etc/grafana/dashboard.json
+
+- name: Enable Grafana
+  systemd:
+    name: grafana-server
+    enabled: true
+    state: restarted

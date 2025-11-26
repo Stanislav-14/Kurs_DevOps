@@ -1,0 +1,56 @@
+---
+- hosts: webservers
+  become: yes
+  vars:
+    welcome_message: "Hello! It is my server with IP {{ ansible_host }}"
+  roles:
+    - role: web-servers
+      tags: web-servers
+    - role: node_exporter
+      tags: node_exporter
+    - role: nginx_log_exporter
+      tags: nginx_log_exporter
+
+- hosts: bastion
+  become: yes
+  roles:
+    - nginx_proxy
+  tags: 
+    - nginx_proxy
+    
+- hosts: prometheus
+  become: yes
+  roles:
+    - role: prometheus
+      tags: prometheus
+    - role: alertmanager
+      tags: alertmanager
+
+- hosts: grafana
+  become: yes
+  roles: 
+    - grafana
+  tags:
+    - grafana
+
+- hosts: elasticsearch
+  become: yes
+  roles:
+    - elasticsearch
+  tags:
+    - elasticsearch
+
+- hosts: kibana
+  become: yes
+  roles:
+    - kibana
+  tags:
+    - kibana
+
+- hosts: filebeat
+  become: yes
+  roles:
+    - filebeat
+  tags:
+    - filebeat
+  

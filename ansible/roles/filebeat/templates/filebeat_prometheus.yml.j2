@@ -1,0 +1,16 @@
+filebeat.inputs:
+  - type: filestream
+    enabled: true
+    paths:
+      - /var/log/prometheus/*.log
+    fields:
+      service: log_gen
+    fields_under_root: true
+
+processors:
+  - add_host_metadata: ~
+  - add_cloud_metadata: ~
+
+output.logstash:
+  enabled: true
+  hosts: ["{{ elasticsearch_host }}:5044"]

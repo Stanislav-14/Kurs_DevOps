@@ -1,0 +1,104 @@
+---
+- name: Install required packages for Docker
+  apt:
+    name: [apt-transport-https, ca-certificates, curl, gnupg, lsb-release]
+    state: present
+    update_cache: yes
+
+- name: Add Docker GPG key
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Add Docker repository
+  apt_repository:
+    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable"
+    state: present
+
+- name: Install Docker 
+  apt:
+    name: [docker-ce, docker-ce-cli, containerd.io, python3-docker]
+    state: present
+    update_cache: yes
+
+- name: Create directory for Kibana config
+  file:
+    path: /etc/kibana
+    state: directory
+    mode: '0755'
+
+- name: Deploy kibana.yml template
+  template:
+    src: kibana.yml.j2
+    dest: /etc/kibana/kibana.yml
+    mode: '0644'
+
+- name: Pull Kibana Docker image
+  community.docker.docker_image:
+    name: kibana
+    tag: "{{ docker_version }}"
+    source: pull
+
+- name: Run Kibana container
+  community.docker.docker_container:
+    name: kibana
+    image: kibana:{{ docker_version }}
+    state: started
+    restart_policy: always
+    ports:
+      - "5601:5601"
+    volumes:
+      - "/etc/kibana/kibana.yml:/usr/share/kibana/config/kibana.yml:ro"
+ 
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# - name: Add Elastic GPG key
+#   ansible.builtin.apt_key:
+#     url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+#     state: present
+
+# - name: Add Elastic repo
+#   ansible.builtin.apt_repository:
+#     repo: "deb https://artifacts.elastic.co/packages/8.x/apt stable main"
+#     state: present
+
+# - name: Update apt cache
+#   ansible.builtin.apt:
+#     update_cache: yes
+
+# - name: Install Kibana
+#   ansible.builtin.apt:
+#     name: kibana
+#     state: present
+
+# - name: Deploy kibana.yml
+#   template:
+#     src: kibana.yml.j2
+#     dest: /etc/kibana/kibana.yml
+#     owner: kibana
+#     group: kibana
+#     mode: '0644'
+
+# - name: Enable and start Kibana
+#   ansible.builtin.systemd:
+#     name: kibana
+#     enabled: yes
+#     state: restarted

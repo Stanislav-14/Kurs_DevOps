@@ -1,0 +1,36 @@
+---
+- name: Get Node exporter
+  get_url:
+    url: https://github.com/prometheus/node_exporter/releases/download/v1.8.1/node_exporter-1.8.1.linux-amd64.tar.gz
+    dest: /tmp/node_exporter.tar.gz
+
+- name: Unzip Node Exporter
+  unarchive: 
+    src: /tmp/node_exporter.tar.gz
+    dest: /usr/local/bin/
+    remote_src: yes
+    extra_opts: [--strip-components=1]
+    creates: /usr/local/bin/node_exporter
+
+- name: Create systemd unit
+  copy:
+    dest: /etc/systemd/system/node-exporter.service
+    content: |
+      [Unit]
+      Description=Prometheus Node Exporter
+      After=network.target
+
+      [Service]
+      ExecStart=/usr/local/bin/node_exporter
+      User=nobody
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Restart and enable node-exporter
+  systemd: 
+    name: node-exporter
+    enabled: true
+    state: restarted
+    

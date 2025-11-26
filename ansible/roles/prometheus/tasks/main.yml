@@ -1,0 +1,43 @@
+---
+- name: Install Prometheus
+  apt:
+    name: prometheus
+    state: present
+    update_cache: yes
+
+- name: Configuration
+  template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    owner: prometheus
+    group: prometheus
+    mode: 0644
+
+- name: Create directory for logs
+  file:
+    path: /var/log/prometheus
+    state: directory
+    owner: prometheus
+    group: prometheus
+    mode: "0755"
+
+- name: Insert in systemd.service
+  lineinfile:
+    path: /usr/lib/systemd/system/prometheus.service
+    insertafter: '^\[Service\]\s*$'
+    line: StandardOutput=append:/var/log/prometheus/prometheus.log
+     
+
+- name: Insert in systemd.service
+  lineinfile:
+    path: /usr/lib/systemd/system/prometheus.service
+    insertafter: '^\[Service\]\s*$'
+    line: StandardError=append:/var/log/prometheus/prometheus_errors.log
+
+- name: Enable Prometheus
+  systemd:
+    name: prometheus
+    daemon_reload: yes
+    enabled: true
+    state: restarted
+    

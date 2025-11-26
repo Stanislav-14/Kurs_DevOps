@@ -1,0 +1,24 @@
+input {
+    beats {
+        port => 5044
+    }
+}
+
+filter {
+    date {
+        match => ["timestamp", "dd/MMM/yyyy:HH:mm:ss Z"]
+        target => "@timestamp"
+    }
+
+    useragent {
+        source => "user_agent"
+        target => "user_agent_details"
+    }
+}
+
+output {
+  elasticsearch {
+    hosts => ["http://{{ elasticsearch_host }}:9200"]
+    index => "logs_kurs-%{+YYYY.MM.dd}"
+  }
+}

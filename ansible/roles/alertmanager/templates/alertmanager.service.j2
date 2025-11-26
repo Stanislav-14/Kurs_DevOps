@@ -1,0 +1,13 @@
+[Unit]
+Description=Alertmanager Service
+After=network.target
+
+[Service]
+User=alertmanager
+ExecStart=/opt/alertmanager/alertmanager \
+  --config.file=/etc/alertmanager/alertmanager.yml \
+  --storage.path=/opt/alertmanager/data
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

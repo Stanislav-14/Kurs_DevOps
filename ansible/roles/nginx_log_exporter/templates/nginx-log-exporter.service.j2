@@ -1,0 +1,13 @@
+[Unit]
+Description=Prometheus Nginx Log Exporter
+After=network.target
+
+[Service]
+User=www-data
+Group=adm
+ExecStart=/usr/sbin/prometheus-nginxlog-exporter -config-file /etc/nginx-log-exporter/nginxlogexporter.yml
+Restart=always
+
+
+[Install]
+WantedBy=multi-user.target

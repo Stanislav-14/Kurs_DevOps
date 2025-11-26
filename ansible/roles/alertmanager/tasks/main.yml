@@ -1,0 +1,61 @@
+---
+- name: Create alertmanager user
+  user:
+    name: alertmanager
+    shell: /usr/sbin/nologin
+
+- name: Download Alertmanager
+  get_url:
+    url: "https://github.com/prometheus/alertmanager/releases/download/v0.29.0/alertmanager-0.29.0.linux-amd64.tar.gz"
+    dest: /tmp/alertmanager.tar.gz
+
+- name: Extract Alertmanager
+  unarchive:
+    src: /tmp/alertmanager.tar.gz
+    dest: /opt/
+    remote_src: true
+
+- name: Create symlink
+  file:
+    src: /opt/alertmanager-0.29.0.linux-amd64
+    dest: /opt/alertmanager
+    state: link
+
+- name: Create configuration directory
+  file:
+    path: /etc/alertmanager
+    state: directory
+    owner: alertmanager
+
+- name: Deploy Alertmanager configuration
+  template:
+    src: alertmanager.yml.j2
+    dest: /etc/alertmanager/alertmanager.yml
+    owner: alertmanager
+    mode: '0644'
+
+- name: Install systemd service
+  template:
+    src: alertmanager.service.j2
+    dest: /etc/systemd/system/alertmanager.service
+
+- name: Create rule directory
+  file:
+    path: /etc/prometheus/rules
+    state: directory
+
+- name: Copy rule file
+  template:
+    src: rule.yml.j2
+    dest: /etc/prometheus/rules/rule.yml
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start Alertmanager
+  systemd:
+    name: alertmanager
+    state: started
+    enabled: yes
+

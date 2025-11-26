@@ -1,0 +1,27 @@
+filebeat.inputs:
+  - type: filestream
+    id: kibana-logs
+    enabled: true
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    fields:
+      service: log_gen
+    fields_under_root: true
+
+processors:
+  - add_fields:
+      target: docker
+      fields:
+        container:
+          name: "kibana"
+  - drop_event:
+      when:
+        not:
+          equals:
+            docker.container.name: "kibana"
+  - add_host_metadata: ~
+  - add_cloud_metadata: ~
+
+output.logstash:
+  enabled: true
+  hosts: ["{{ elasticsearch_host }}:5044"]

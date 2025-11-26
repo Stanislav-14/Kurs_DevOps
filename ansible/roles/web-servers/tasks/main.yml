@@ -1,0 +1,23 @@
+---
+- name: install nginx
+  apt:
+    name: nginx
+    state: latest
+- name: Enable nginx
+  systemd:
+    name: nginx
+    enabled: yes
+    state: started
+- name: Создать index.html с публичным IP и приветствием
+  copy:
+    dest: /var/www/html/index.html
+    content: |
+      <html>
+      <head><title>Welcome</title></head>
+      <body>
+        <h1>{{ welcome_message }}</h1>
+      </body>
+      </html>
+    owner: www-data
+    group: www-data
+    mode: '0644'
